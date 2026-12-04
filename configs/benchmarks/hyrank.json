@@ -1,0 +1,125 @@
+{
+  "benchmark": "hyrank",
+  "class_names": [
+    "Dense urban fabric",
+    "Mineral extraction sites",
+    "Non-irrigated arable land",
+    "Fruit trees",
+    "Olive groves",
+    "Coniferous forest",
+    "Dense sclerophyllous vegetation",
+    "Sparse sclerophyllous vegetation",
+    "Sparsely vegetated areas",
+    "Rocks and sand",
+    "Water",
+    "Coastal water"
+  ],
+  "fit_scope": "source_only",
+  "pca_num": 36,
+  "patch_size": 7,
+  "split_seed": 0,
+  "train_per_class": 50,
+  "overlap_buffer": 0,
+  "class_order_seed": 2026,
+  "class_orders": [
+    [
+      6,
+      1,
+      9,
+      8,
+      11,
+      0,
+      2,
+      3,
+      5,
+      7,
+      4,
+      10
+    ],
+    [
+      8,
+      3,
+      7,
+      5,
+      10,
+      0,
+      4,
+      9,
+      11,
+      1,
+      6,
+      2
+    ],
+    [
+      9,
+      0,
+      1,
+      7,
+      8,
+      11,
+      6,
+      3,
+      2,
+      10,
+      4,
+      5
+    ]
+  ],
+  "increments": {
+    "H1": [
+      6,
+      3,
+      3
+    ],
+    "H2": [
+      4,
+      2,
+      2,
+      2,
+      2
+    ],
+    "H3": [
+      9,
+      3
+    ]
+  },
+  "scenes": [
+    {
+      "id": "dioni",
+      "format": "v5",
+      "shape": [
+        250,
+        1376,
+        176
+      ],
+      "image": {
+        "path": "data/HyRANK/Dioni.mat",
+        "key": "ori_data"
+      },
+      "gt": {
+        "path": "data/HyRANK/Dioni_gt_out68.mat",
+        "key": "map"
+      },
+      "split": "../configs/splits_v2/hyrank_dioni.mat"
+    },
+    {
+      "id": "loukia",
+      "format": "v5",
+      "shape": [
+        249,
+        945,
+        176
+      ],
+      "image": {
+        "path": "data/HyRANK/Loukia.mat",
+        "key": "ori_data"
+      },
+      "gt": {
+        "path": "data/HyRANK/Loukia_gt_out68.mat",
+        "key": "map"
+      },
+      "split": "../configs/splits_v2/hyrank_loukia.mat"
+    }
+  ],
+  "split_version": "v2_nobuffer"
+}

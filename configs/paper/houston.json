@@ -1,0 +1,224 @@
+{
+  "benchmark": "houston",
+  "setting": "U2",
+  "order": 3,
+  "seeds": [
+    0,
+    99,
+    999,
+    1234,
+    4567
+  ],
+  "gate_selection_used_the_paper_test_splits": true,
+  "E1": {
+    "dataset": [
+      "Houston"
+    ],
+    "gen_classes": 7,
+    "init_cls": 3,
+    "increment": 2,
+    "increments": [
+      3,
+      2,
+      2
+    ],
+    "patch_size": 7,
+    "pca_num": 36,
+    "batch_size": 128,
+    "epochs": 100,
+    "init_epochs": 100,
+    "memory_size": 0,
+    "fixed_memory": false,
+    "shuffle": true,
+    "cosine": true,
+    "model_name": "cscil_fetril",
+    "strict_exemplar_free": true,
+    "convnet_type": "lsga",
+    "resume": false,
+    "lrate": 0.05,
+    "init_lr": 0.05,
+    "lr_decay": 0.1,
+    "weight_decay": 0.0002,
+    "milestones": [
+      50,
+      100
+    ],
+    "normalize_feats": true,
+    "svm_c": 1.0,
+    "svm_tol": 0.0001,
+    "NCM": false,
+    "spectral_drift": {
+      "enabled": false
+    },
+    "class_order": [
+      3,
+      0,
+      4,
+      6,
+      1,
+      5,
+      2
+    ],
+    "save_full_state": false,
+    "cscil": {
+      "enabled": true,
+      "benchmark": "../configs/benchmarks/houston.json",
+      "benchmark_id": "houston",
+      "setting": "U2",
+      "order": 3,
+      "protocol": "main",
+      "method": "fetril",
+      "variant": "main",
+      "kind": "cil",
+      "align": {
+        "enabled": true,
+        "method": "scene_standardize"
+      },
+      "anchor": {
+        "variant": "M1",
+        "iterations": 20,
+        "prior": 50.0,
+        "min_mass": 5.0,
+        "pool": "labeled_locations",
+        "fixed_anchors": true
+      },
+      "auto": {
+        "protect": 90,
+        "evidence": 0.4
+      },
+      "selector": {
+        "enabled": true,
+        "k": 100,
+        "mode": "R",
+        "judges": [
+          [
+            "HyperFree",
+            "raw"
+          ]
+        ],
+        "ratio": 0.9,
+        "pe": {
+          "protect": 90,
+          "evidence": 0.4
+        }
+      },
+      "v7_spec": {
+        "method": "moe",
+        "backbone": "ce",
+        "e1": "K100",
+        "e2": "dsal",
+        "gate": "G34",
+        "fusion": "H"
+      },
+      "moe": {
+        "method": "moe",
+        "backbone": "ce",
+        "e1": "K100",
+        "e2": "dsal",
+        "gate": "G34",
+        "fusion": "H"
+      },
+      "final_method": "Ours"
+    },
+    "pl": {
+      "enabled": false,
+      "k": 50,
+      "score_batch_size": 1024
+    },
+    "shared_backbone": {
+      "recipe": "ce"
+    },
+    "cross_scene": {
+      "enabled": false
+    },
+    "save_eval_predictions": false
+  },
+  "E2": {
+    "dataset": [
+      "Houston"
+    ],
+    "init_cls": 3,
+    "increment": 2,
+    "increments": [
+      3,
+      2,
+      2
+    ],
+    "patch_size": 7,
+    "pca_num": 36,
+    "batch_size": 128,
+    "epochs": 100,
+    "init_epochs": 100,
+    "memory_size": 0,
+    "fixed_memory": false,
+    "shuffle": true,
+    "cosine": true,
+    "convnet_type": "lsga",
+    "resume": false,
+    "lrate": 0.05,
+    "init_lr": 0.05,
+    "lr_decay": 0.1,
+    "weight_decay": 0.0002,
+    "milestones": [
+      50,
+      100
+    ],
+    "NCM": false,
+    "class_order": [
+      3,
+      0,
+      4,
+      6,
+      1,
+      5,
+      2
+    ],
+    "spectral_drift": {
+      "enabled": false
+    },
+    "model_name": "cscil_dsal",
+    "buffer_size": 1024,
+    "gamma": 0.1,
+    "gamma_comp": 0.1,
+    "compensation_ratio": 1.0,
+    "gen_classes": 7,
+    "cscil": {
+      "enabled": true,
+      "benchmark": "../configs/benchmarks/houston.json",
+      "benchmark_id": "houston",
+      "setting": "U2",
+      "order": 3,
+      "protocol": "main",
+      "method": "dsal",
+      "variant": "main",
+      "kind": "cil"
+    },
+    "pl": {
+      "enabled": false,
+      "k": 50,
+      "score_batch_size": 1024
+    },
+    "shared_backbone": {
+      "recipe": "ce"
+    },
+    "cross_scene": {
+      "enabled": false
+    },
+    "save_full_state": false,
+    "save_eval_predictions": false
+  },
+  "gate_spec": {
+    "features": [
+      "E",
+      "D"
+    ],
+    "balanced": true,
+    "blend": "density25",
+    "neighbors": 2,
+    "e2": "dsal",
+    "backbone": "ce",
+    "neg_mode": "combined",
+    "negative_weight": 1.25,
+    "prior_offset": 0.125
+  }
+}

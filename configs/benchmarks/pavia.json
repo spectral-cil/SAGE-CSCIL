@@ -1,0 +1,98 @@
+{
+  "benchmark": "pavia",
+  "class_names": [
+    "Trees",
+    "Asphalt",
+    "Bricks",
+    "Bitumen",
+    "Shadows",
+    "Meadows",
+    "Bare soil"
+  ],
+  "fit_scope": "source_only",
+  "pca_num": 36,
+  "patch_size": 7,
+  "split_seed": 0,
+  "train_per_class": 50,
+  "overlap_buffer": 0,
+  "class_order_seed": 2026,
+  "class_orders": [
+    [
+      0,
+      3,
+      5,
+      1,
+      6,
+      4,
+      2
+    ],
+    [
+      3,
+      1,
+      2,
+      6,
+      5,
+      4,
+      0
+    ],
+    [
+      3,
+      0,
+      4,
+      6,
+      1,
+      5,
+      2
+    ]
+  ],
+  "increments": {
+    "P1": [
+      4,
+      3
+    ],
+    "P2": [
+      3,
+      2,
+      2
+    ]
+  },
+  "scenes": [
+    {
+      "id": "pu",
+      "format": "v5",
+      "shape": [
+        610,
+        340,
+        102
+      ],
+      "image": {
+        "path": "data/Pavia_cs/paviaU.mat",
+        "key": "ori_data"
+      },
+      "gt": {
+        "path": "data/Pavia_cs/paviaU_7gt.mat",
+        "key": "map"
+      },
+      "split": "../configs/splits_v2/pavia_pu.mat"
+    },
+    {
+      "id": "pc",
+      "format": "v5",
+      "shape": [
+        1096,
+        715,
+        102
+      ],
+      "image": {
+        "path": "data/Pavia_cs/paviaC.mat",
+        "key": "ori_data"
+      },
+      "gt": {
+        "path": "data/Pavia_cs/paviaC_7gt.mat",
+        "key": "map"
+      },
+      "split": "../configs/splits_v2/pavia_pc.mat"
+    }
+  ],
+  "split_version": "v2_nobuffer"
+}

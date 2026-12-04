@@ -1,0 +1,108 @@
+{
+  "benchmark": "houston",
+  "class_names": [
+    "Grass healthy",
+    "Grass stressed",
+    "Trees",
+    "Water",
+    "Residential buildings",
+    "Non-residential buildings",
+    "Road"
+  ],
+  "fit_scope": "source_only",
+  "pca_num": 36,
+  "patch_size": 7,
+  "split_seed": 0,
+  "train_per_class": 50,
+  "overlap_buffer": 0,
+  "class_order_seed": 2026,
+  "class_orders": [
+    [
+      0,
+      3,
+      5,
+      1,
+      6,
+      4,
+      2
+    ],
+    [
+      3,
+      1,
+      2,
+      6,
+      5,
+      4,
+      0
+    ],
+    [
+      3,
+      0,
+      4,
+      6,
+      1,
+      5,
+      2
+    ]
+  ],
+  "increments": {
+    "U1": [
+      4,
+      3
+    ],
+    "U2": [
+      3,
+      2,
+      2
+    ]
+  },
+  "scenes": [
+    {
+      "id": "13",
+      "format": "v7.3",
+      "shape": [
+        954,
+        210,
+        48
+      ],
+      "image": {
+        "path": "data/Houston_cs/Houston13.mat",
+        "key": "ori_data",
+        "transpose": [
+          1,
+          2,
+          0
+        ]
+      },
+      "gt": {
+        "path": "data/Houston_cs/Houston13_7gt.mat",
+        "key": "map"
+      },
+      "split": "../configs/splits_v2/houston_13.mat"
+    },
+    {
+      "id": "18",
+      "format": "v7.3",
+      "shape": [
+        954,
+        210,
+        48
+      ],
+      "image": {
+        "path": "data/Houston_cs/Houston18.mat",
+        "key": "ori_data",
+        "transpose": [
+          1,
+          2,
+          0
+        ]
+      },
+      "gt": {
+        "path": "data/Houston_cs/Houston18_7gt.mat",
+        "key": "map"
+      },
+      "split": "../configs/splits_v2/houston_18.mat"
+    }
+  ],
+  "split_version": "v2_nobuffer"
+}
