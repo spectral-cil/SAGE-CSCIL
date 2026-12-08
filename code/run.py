@@ -1,10 +1,9 @@
-"""Reproduce the SAGE runs for a fixed paper protocol without bundled data."""
+"""Run the SAGE paper protocol for one benchmark."""
 import argparse
 import csv
 import hashlib
 import json
 import os
-from copy import deepcopy
 from pathlib import Path
 from statistics import mean, pstdev
 from time import perf_counter
@@ -33,6 +32,8 @@ from utils.splits import build_split
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ("pavia", "houston", "hyrank")
+PAPER_SEEDS = (0, 99, 999, 1234, 4567)
+ORDERS = (1, 2, 3)
 METRICS = {
     "oa_cur": "OA",
     "aa_cur": "AA",
@@ -83,13 +84,35 @@ def prepare_benchmark(dataset, data_root, splits_dir):
     return descriptor
 
 
-def prepare_args(config, benchmark, seed, device):
-    experts = [deepcopy(config[name]) for name in ("E1", "E2")]
-    for args in experts:
-        args["seed"] = seed
-        args["device"] = [device]
-        args["exp_name"] = f"sage_{config['benchmark']}_s{seed}"
-        args["cscil"]["benchmark"] = benchmark
+def prepare_args(config, benchmark, order, seed, device):
+    dataset = benchmark["benchmark"]
+    setting = config["setting"]
+    experts = []
+    for name in ("E1", "E2"):
+        expert = config[name]
+        experts.append(
+            {
+                **expert,
+                "seed": seed,
+                "device": [device],
+                "exp_name": f"sage_{dataset}_o{order}_s{seed}",
+                "class_order": benchmark["class_orders"][order - 1],
+                "increments": benchmark["increments"][setting],
+                "patch_size": benchmark["patch_size"],
+                "pca_num": benchmark["pca_num"],
+                "batch_size": ce_recipe()["batch_size"],
+                "convnet_type": "lsga",
+                "cosine": True,
+                "shared_backbone": {},
+                "cscil": {
+                    **expert.get("cscil", {}),
+                    "enabled": True,
+                    "benchmark": benchmark,
+                    "setting": setting,
+                    "order": order,
+                },
+            }
+        )
     return experts
 
 
@@ -139,18 +162,14 @@ def backbone_for_run(args, manager, path, accept_existing):
     return payload
 
 
-def run_seed(config, manager, seed, device, feature_cache, output, backbone_dir=None):
-    e1, e2 = prepare_args(config, manager.benchmark, seed, device)
-    output.mkdir()
+def run_seed(config, manager, order, seed, device, feature_cache, target, backbone_dir):
+    e1, e2 = prepare_args(config, manager.benchmark, order, seed, device)
+    dataset = manager.benchmark["benchmark"]
+    output = target / f"order_{order}" / f"seed_{seed}"
+    output.mkdir(parents=True)
     manager.set_current_task(0)
-    file_name = (
-        f"{config['benchmark']}_{config['setting']}_o{config['order']}_s{seed}_ce.pkl"
-    )
-    path = (
-        (backbone_dir / file_name)
-        if backbone_dir
-        else (output.parent / "backbones" / file_name)
-    )
+    file_name = f"{dataset}_{config['setting']}_o{order}_s{seed}_ce.pkl"
+    path = (backbone_dir or target / "backbones") / file_name
     shared = backbone_for_run(
         e1, manager, path, accept_existing=backbone_dir is not None
     )
@@ -186,7 +205,8 @@ def run_seed(config, manager, seed, device, feature_cache, output, backbone_dir=
             model.export.clear()
             model.after_task()
             print(
-                f"{config['benchmark']} seed {seed} task {task + 1}/{manager.nb_tasks} | OA {row['oa_cur']:.4f}",
+                f"{dataset} order {order} seed {seed} "
+                f"task {task + 1}/{manager.nb_tasks} | OA {row['oa_cur']:.4f}",
                 flush=True,
             )
     finally:
@@ -194,18 +214,28 @@ def run_seed(config, manager, seed, device, feature_cache, output, backbone_dir=
     return records
 
 
-def summary(output, results):
-    rows = [
-        {"metric": label, "mean": mean(values), "std": pstdev(values), "n": len(values)}
-        for key, label in METRICS.items()
-        for values in ([stages[-1][key] for stages in results],)
-    ]
-    with (output / "sage_summary.csv").open(
-        "x", encoding="utf-8", newline=""
-    ) as stream:
-        writer = csv.DictWriter(stream, fieldnames=["metric", "mean", "std", "n"])
+def write_summary(path, rows):
+    with path.open("x", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+
+
+def stats(values):
+    return {"mean": mean(values), "std": pstdev(values), "n": len(values)}
+
+
+def summary(output, results):
+    final = [
+        {"metric": label, **stats([stages[-1][key] for stages in results])}
+        for key, label in METRICS.items()
+    ]
+    task_oa = [
+        {"task": task, "scene": rows[0]["scene"], **stats([row["oa_cur"] for row in rows])}
+        for task, rows in enumerate(zip(*results), start=1)
+    ]
+    write_summary(output / "sage_summary.csv", final)
+    write_summary(output / "sage_task_oa.csv", task_oa)
 
 
 def main():
@@ -240,6 +270,12 @@ def main():
         help="Read existing matching CE checkpoints from this directory",
     )
     parser.add_argument(
+        "--order",
+        type=int,
+        choices=ORDERS,
+        help="Run one predefined class order. Default: all three orders",
+    )
+    parser.add_argument(
         "--seed",
         type=int,
         action="append",
@@ -255,8 +291,8 @@ def main():
     )
     args = parser.parse_args()
     config = read_json(ROOT / "configs" / "paper" / f"{args.dataset}.json")
-    seeds = args.seed if args.seed is not None else config["seeds"]
-    if len(set(seeds)) != len(seeds) or set(seeds) - set(config["seeds"]):
+    seeds = args.seed if args.seed is not None else PAPER_SEEDS
+    if len(set(seeds)) != len(seeds) or set(seeds) - set(PAPER_SEEDS):
         parser.error("Use distinct seeds from the five paper seeds.")
     target = args.output_dir.resolve()
     data_root = args.data_root.resolve(strict=True)
@@ -282,14 +318,15 @@ def main():
     if args.prepare_only:
         return
 
-    prototype, _ = prepare_args(config, benchmark, seeds[0], device)
-    manager = SingleSceneManager(prototype)
-    results = [
-        run_seed(
-            config, manager, seed, device, cache, target / f"seed_{seed}", backbone_dir
-        )
-        for seed in seeds
-    ]
+    orders = (args.order,) if args.order is not None else ORDERS
+    results = []
+    for order in orders:
+        prototype, _ = prepare_args(config, benchmark, order, seeds[0], device)
+        manager = SingleSceneManager(prototype)
+        for seed in seeds:
+            results.append(
+                run_seed(config, manager, order, seed, device, cache, target, backbone_dir)
+            )
     summary(target, results)
 
 
